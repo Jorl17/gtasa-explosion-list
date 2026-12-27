@@ -1,14 +1,14 @@
 # Explosion List
 
-Mods that look for explosions find them again when Open Limit Adjuster has moved the list.
+Mods that look for explosions find them again when [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) has moved the list.
 
 An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
 
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- Open Limit Adjuster 2.0.9 with a higher limit for explosions.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) 2.0.9 with a higher limit for explosions.
 
 ## Install
 
@@ -25,7 +25,7 @@ AppRecipes.ExplosionList.asi 1.0.0: keeps the explosion list of GTA San Andreas 
 
 The game has its 16 explosions in a fixed array at 0xC88950 (CExplosion::aExplosions). With Explosions set in Open
 Limit Adjuster, the array is somewhere else and the memory at 0xC88950 stays empty. Mods that read the original
-address, such as Explosion Shockwave, Proper Shaders and Alek's DualSense SA, then never see an explosion.
+address, such as [Explosion Shockwave](https://libertycity.net/files/gta-san-andreas/250771-explosion-shockwave-deafness-effect-mod.html), [Proper Shaders](https://www.patreon.com/djjr) and Alek's DualSense SA, then never see an explosion.
 
 After the game updates its explosions, once per frame, we copy the first 16 to the original address. The game takes
 the first free place for a new explosion, so an explosion is only missing from the copy when 16 others are active.
