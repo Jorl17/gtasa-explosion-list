@@ -1,52 +1,51 @@
 # Explosion List
 
-Mods that look for explosions find them again when [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) has moved the list.
+Makes effects for explosions work again when you use [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) with a higher limit for explosions. Without this add-on, some mods do not notice any explosion then, for example [Explosion Shockwave](https://libertycity.net/files/gta-san-andreas/250771-explosion-shockwave-deafness-effect-mod.html), [SA Proper Shaders](https://www.patreon.com/djjr) and [Alek's DualSense SA](https://github.com/Alexgg1014/aleks-dualsense-sa).
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
-- [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) 2.0.9 with a higher limit for explosions.
+- [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster) 2.0.9 with a higher limit for explosions. Without it you do not need this add-on.
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Explosion List/`.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.ExplosionList.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Explosion List`, and copy `AppRecipes.ExplosionList.asi` into it.
+4. Start the game. Then open `AppRecipes.ExplosionList.log`, which is in the same folder. The line `1.0.0 on.` means that the add-on works. After you start a game, there is also a line with the new address of the list.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.ExplosionList.asi 1.0.0: keeps the explosion list of GTA San Andreas 1.0 US at its original address.
+**The problem.** In the original game, the list of the 16 explosions is always at `0xC88950` (`CExplosion::aExplosions`). When `Explosions` is set in Open Limit Adjuster, the list is in another place, and the memory at the old address stays empty. Mods that read the old address never find an explosion.
 
-The game has its 16 explosions in a fixed array at 0xC88950 (CExplosion::aExplosions). With Explosions set in Open
-Limit Adjuster, the array is somewhere else and the memory at 0xC88950 stays empty. Mods that read the original
-address, such as [Explosion Shockwave](https://libertycity.net/files/gta-san-andreas/250771-explosion-shockwave-deafness-effect-mod.html), [Proper Shaders](https://www.patreon.com/djjr) and Alek's DualSense SA, then never see an explosion.
+**The fix.** Once per frame, after the explosions are updated, we copy the first 16 entries to the old address. A new explosion always gets the first free place in the list. So an explosion is missing from the copy only when 16 others are active. The list can move again when it grows, so we read its address from the game code in every frame.
 
-After the game updates its explosions, once per frame, we copy the first 16 to the original address. The game takes
-the first free place for a new explosion, so an explosion is only missing from the copy when 16 others are active.
-We read the address of the real array from the game code in every frame, because it can change when the array grows.
+### Addresses in gta_sa.exe 1.0 US
 
-AppRecipes.ExplosionList.log, next to the .asi, has one line at the start and one for each new address.
+We read, call or change these addresses:
 
-## Addresses
-
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
-
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
 | `0x736ACF` | `ADD_LIST` | add esi, <address of the array>, in CExplosion::AddExplosion |
 | `0x73A365` | `UPDATE_CALL` | call CExplosion::Update, in CWeapon::UpdateWeapons |
-| `0xC88950` | `ORIGINAL_LIST` |  |
+| `0xC88950` | `ORIGINAL_LIST` | CExplosion::aExplosions, where other mods look for the explosions |
 
-## Build
+## Build and tests
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+
+    sh build.sh
+
+There is no test for this add-on.
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
