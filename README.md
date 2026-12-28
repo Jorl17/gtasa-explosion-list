@@ -26,7 +26,7 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 **The problem.** In the original game, the list of the 16 explosions is always at `0xC88950` (`CExplosion::aExplosions`). When `Explosions` is set in [Open Limit Adjuster](https://github.com/GTAmodding/III.VC.SA.LimitAdjuster), the list is in another place, and the memory at the old address stays empty. Mods that read the old address never find an explosion.
 
-**The fix.** Once per frame, after the explosions are updated, we copy the first 16 entries to the old address. A new explosion always gets the first free place in the list. So an explosion is missing from the copy only when 16 others are active. The list can move again when it grows, so we read its address from the game code in every frame.
+**The fix.** Once per frame, after the explosions are updated, we copy the first 16 entries to the old address. A new explosion always gets the first free place in the list. So an explosion is missing from the copy only when 16 others are active. The address of the list can change again when the list grows, so we read it from the game code in every frame.
 
 ### Addresses in gta_sa.exe 1.0 US
 
